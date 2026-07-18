@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S.P.A.M. — Team Directory</title>
+<style>
+  :root{
+    --bg:#f8f9fb;
+    --fg:#14161a;
+    --muted:#6b7280;
+    --border:#dde1ea;
+    --card-bg:#ffffff;
+    --accent:#2b3a8c;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+ 
+  [data-reveal]{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  [data-reveal].in-view{
+    opacity:1;
+    transform:translateY(0);
+  }
+ 
+  /* Hero */
+  .hero{
+    padding:12vh 6vw 9vh;
+    border-bottom:1px solid var(--border);
+  }
+  .hero [data-reveal]:nth-of-type(1){transition-delay:.05s;}
+  .hero [data-reveal]:nth-of-type(2){transition-delay:.15s;}
+  .hero [data-reveal]:nth-of-type(3){transition-delay:.28s;}
+ 
+  .eyebrow{
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    font-size:.75rem;
+    color:var(--accent);
+    margin:0 0 1.25rem;
+  }
+  .wordmark{
+    font-size:clamp(3rem, 11vw, 8rem);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin:0;
+    line-height:.95;
+  }
+  .expansion{
+    margin:1rem 0 0;
+    font-size:clamp(1rem,2vw,1.25rem);
+    color:var(--muted);
+    max-width:42ch;
+  }
+ 
+  /* Sections */
+  .team-section{
+    padding:8vh 0;
+    border-bottom:1px solid var(--border);
+  }
+  .section-head{
+    padding:0 6vw;
+    margin-bottom:2.5rem;
+  }
+  .section-label{
+    display:block;
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    font-size:.75rem;
+    color:var(--accent);
+    margin-bottom:.5rem;
+  }
+  .section-head h2{
+    font-size:clamp(1.75rem,4vw,3rem);
+    margin:0 0 .5rem;
+    letter-spacing:-0.01em;
+  }
+  .section-sub{
+    margin:0;
+    color:var(--muted);
+    font-size:1rem;
+  }
+ 
+  .member-track{
+    display:flex;
+    gap:1.25rem;
+    overflow-x:auto;
+    padding:1rem 6vw 2rem;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border) transparent;
+  }
+  .member-track::-webkit-scrollbar{height:4px;}
+  .member-track::-webkit-scrollbar-thumb{background:var(--border);}
+ 
+  .member-card{
+    flex:0 0 auto;
+    width:clamp(220px, 26vw, 320px);
+    scroll-snap-align:center;
+    border:1px solid var(--border);
+    background:var(--card-bg);
+    padding:1.75rem 1.5rem;
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+    opacity:.35;
+    transform:scale(.94);
+    transition:opacity .35s ease, transform .35s ease, background .3s ease, color .3s ease, border-color .3s ease;
+  }
+  .member-card.focused{
+    opacity:1;
+    transform:scale(1);
+    box-shadow:0 8px 24px rgba(20,22,26,.06);
+  }
+  .member-card:hover,
+  .member-card:focus-within{
+    background:var(--accent);
+    color:var(--bg);
+    border-color:var(--accent);
+    box-shadow:0 16px 32px rgba(43,58,140,.28);
+  }
+  .member-card:hover .role-tag,
+  .member-card:focus-within .role-tag{
+    border-color:var(--bg);
+    color:var(--bg);
+  }
+  .member-card:hover .member-links a,
+  .member-card:focus-within .member-links a{
+    color:var(--bg);
+    border-color:var(--bg);
+  }
+ 
+  .member-name{
+    margin:0;
+    font-size:1.25rem;
+    letter-spacing:.01em;
+  }
+  .member-roles{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.4rem;
+  }
+  .role-tag{
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:.7rem;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    border:1px solid var(--border);
+    padding:.2rem .5rem;
+    color:var(--muted);
+    transition:color .3s ease, border-color .3s ease;
+  }
+  .member-links{
+    display:flex;
+    gap:1.25rem;
+    margin-top:auto;
+    padding-top:.5rem;
+  }
+  .member-links a{
+    display:inline-flex;
+    align-items:center;
+    gap:.3rem;
+    font-size:.8rem;
+    color:var(--accent);
+    text-decoration:none;
+    border-bottom:1px solid var(--border);
+    padding-bottom:2px;
+    transition:color .3s ease, border-color .3s ease;
+  }
+ 
+  .track-progress{
+    height:2px;
+    background:var(--border);
+    margin:0 6vw;
+    position:relative;
+  }
+  .track-progress-bar{
+    position:absolute;
+    top:0;left:0;
+    height:100%;
+    background:var(--accent);
+    width:0%;
+  }
+ 
+  footer{
+    padding:4vh 6vw;
+    color:var(--muted);
+    font-size:.8rem;
+  }
+ 
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+ 
+<header class="hero">
+  <p class="eyebrow" data-reveal>Team Directory</p>
+  <h1 class="wordmark" data-reveal>S.P.A.M.</h1>
+  <p class="expansion" data-reveal>Shared Project And Management</p>
+</header>
+ 
+<section class="team-section" id="software">
+  <div class="section-head" data-reveal>
+    <span class="section-label">Software</span>
+    <h2>Building the system</h2>
+    <p class="section-sub">Six people, six parts of the stack. Scroll sideways to move through the team.</p>
+  </div>
+  <div class="track-wrap">
+    <div class="member-track" data-track>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">RAJBIR</h3>
+        <div class="member-roles">
+          <span class="role-tag">ML Systems</span>
+          <span class="role-tag">Backend</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">ABHINAV</h3>
+        <div class="member-roles">
+          <span class="role-tag">ML Systems</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">RAHUL</h3>
+        <div class="member-roles">
+          <span class="role-tag">Backend</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">NIRANJAN</h3>
+        <div class="member-roles">
+          <span class="role-tag">Frontend</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">KAUSTUBH</h3>
+        <div class="member-roles">
+          <span class="role-tag">Backend</span>
+          <span class="role-tag">AI Systems</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">MAYANK</h3>
+        <div class="member-roles">
+          <span class="role-tag">DevOps</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+          <a href="#">GitHub ↗</a>
+        </div>
+      </article>
+ 
+    </div>
+    <div class="track-progress"><div class="track-progress-bar" data-progress></div></div>
+  </div>
+</section>
+ 
+<section class="team-section" id="management">
+  <div class="section-head" data-reveal>
+    <span class="section-label">Management</span>
+    <h2>Running the project</h2>
+    <p class="section-sub">Five people across finance, research, and operations.</p>
+  </div>
+  <div class="track-wrap">
+    <div class="member-track" data-track>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">AYAN</h3>
+        <div class="member-roles">
+          <span class="role-tag">Finance</span>
+          <span class="role-tag">Research Analysis</span>
+          <span class="role-tag">Strategy &amp; Ops</span>
+          <span class="role-tag">Product Mgmt</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">JONES</h3>
+        <div class="member-roles">
+          <span class="role-tag">Finance</span>
+          <span class="role-tag">Strategy &amp; Ops</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">VARAD</h3>
+        <div class="member-roles">
+          <span class="role-tag">Finance</span>
+          <span class="role-tag">Research Analysis</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">NAVEEN</h3>
+        <div class="member-roles">
+          <span class="role-tag">Research Analysis</span>
+          <span class="role-tag">Strategy &amp; Ops</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+        </div>
+      </article>
+ 
+      <article class="member-card" data-card>
+        <h3 class="member-name">NAMAN</h3>
+        <div class="member-roles">
+          <span class="role-tag">Finance</span>
+          <span class="role-tag">Research Analysis</span>
+          <span class="role-tag">Strategy &amp; Ops</span>
+          <span class="role-tag">Product Mgmt</span>
+        </div>
+        <div class="member-links">
+          <a href="#">LinkedIn ↗</a>
+        </div>
+      </article>
+ 
+    </div>
+    <div class="track-progress"><div class="track-progress-bar" data-progress></div></div>
+  </div>
+</section>
+ 
+<footer>S.P.A.M. — Shared Project And Management</footer>
+ 
+<script>
+  // Fade/slide reveal for hero and section heads as they enter view
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+ 
+  // Scroll-through-members focus effect + progress bar, per section
+  document.querySelectorAll('.member-track').forEach((track) => {
+    const cards = track.querySelectorAll('[data-card]');
+    const focusObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('focused', entry.intersectionRatio > 0.6);
+      });
+    }, { root: track, threshold: [0, 0.25, 0.5, 0.6, 0.75, 1] });
+    cards.forEach((c) => focusObserver.observe(c));
+ 
+    const progressBar = track.parentElement.querySelector('[data-progress]');
+    track.addEventListener('scroll', () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const pct = max > 0 ? (track.scrollLeft / max) * 100 : 0;
+      progressBar.style.width = pct + '%';
+    });
+  });
+</script>
+ 
+</body>
+</html>
